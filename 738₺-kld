@@ -1,0 +1,1936 @@
+-- Ensure game is loaded
+repeat task.wait() until game:IsLoaded()
+
+-- Load Libraries
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+
+local Options = Library.Options
+local Toggles = Library.Toggles
+
+-- Services
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Jerk Animation Function
+local speaker = game:GetService("Players").LocalPlayer
+local jerkAnimationRunning = false -- Global variable to control animation state
+
+function r15(plr)
+    if plr.Character:FindFirstChildOfClass('Humanoid').RigType == Enum.HumanoidRigType.R15 then
+        return true
+    end
+end
+
+function playAnimation()
+    local humanoid = speaker.Character:FindFirstChildWhichIsA("Humanoid")
+    if not humanoid then return end
+
+    local track = nil
+
+    local function stopTomfoolery()
+        jerkAnimationRunning = false
+        if track then
+            track:Stop()
+            track = nil
+        end
+    end
+
+    humanoid.Died:Connect(stopTomfoolery)
+
+    while task.wait() do
+        if not jerkAnimationRunning then break end
+
+        local isR15 = r15(speaker)
+        if not track then
+            local anim = Instance.new("Animation")
+            anim.AnimationId = not isR15 and "rbxassetid://72042024" or "rbxassetid://698251653"
+            track = humanoid:LoadAnimation(anim)
+        end
+
+        track:Play()
+        track:AdjustSpeed(isR15 and 0.7 or 0.65)
+        track.TimePosition = 0.6
+        task.wait(0.1)
+        while track and track.TimePosition < (not isR15 and 0.65 or 0.7) do
+            task.wait(0.1)
+        end
+        if track then
+            track:Stop()
+            track = nil
+        end
+    end
+end
+
+-- Jerk Tool Function
+function niggas()
+    local humanoid = speaker.Character:FindFirstChildWhichIsA("Humanoid")
+    local backpack = speaker:FindFirstChildWhichIsA("Backpack")
+    if not humanoid or not backpack then return end
+
+    local tool = Instance.new("Tool")
+    tool.Name = "jerk"
+    tool.ToolTip = "most of fucking jerking scripts are ass broken why"
+    tool.RequiresHandle = false
+    tool.Parent = backpack
+
+    local jorkin = false
+    local track = nil
+
+    local function stopTomfoolery()
+        jorkin = false
+        if track then
+            track:Stop()
+            track = nil
+        end
+    end
+
+    tool.Equipped:Connect(function() jorkin = true end)
+    tool.Unequipped:Connect(stopTomfoolery)
+    humanoid.Died:Connect(stopTomfoolery)
+
+    while task.wait() do
+        if not jorkin then continue end
+
+        local isR15 = r15(speaker)
+        if not track then
+            local anim = Instance.new("Animation")
+            anim.AnimationId = not isR15 and "rbxassetid://72042024" or "rbxassetid://698251653"
+            track = humanoid:LoadAnimation(anim)
+        end
+
+        track:Play()
+        track:AdjustSpeed(isR15 and 0.7 or 0.65)
+        track.TimePosition = 0.6
+        task.wait(0.1)
+        while track and track.TimePosition < (not isR15 and 0.65 or 0.7) do task.wait(0.1) end
+        if track then
+            track:Stop()
+            track = nil
+        end
+    end
+end
+
+-- Safe Call Function for Error Handling
+local function safeCall(func, ...)
+    local success, result = pcall(func, ...)
+    if not success then
+        Library:Notify({
+            Title = "Error",
+            Description = "An error occurred: " .. tostring(result),
+            Time = 5,
+        })
+    end
+    return success, result
+end
+
+-- Fly Variables
+local flyToggle = false
+local flySpeed = 1
+local FLYING = false
+local flyKeyDown, flyKeyUp, mfly1, mfly2
+local IYMouse = game:GetService("UserInputService")
+
+-- Speed Variables
+local speed = 16
+local speedConnection
+
+-- Jump Power Variables
+local jumpPower = 50
+
+-- Gravity Variables
+local gravity = 30
+
+-- Noclip Variables
+local noclipConnection
+
+-- Infinite Jump Variables
+local infJumpConnection
+
+-- Spinbot Variables
+local spinSpeed = 10
+local spinConnection
+
+-- Fly Functions (PC)
+local function sFLY()
+    repeat task.wait() until Players.LocalPlayer and Players.LocalPlayer.Character and Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart") and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    repeat task.wait() until IYMouse
+    if flyKeyDown or flyKeyUp then flyKeyDown:Disconnect(); flyKeyUp:Disconnect() end
+
+    local T = Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+    local CONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+    local lCONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+    local SPEED = flySpeed
+
+    local function FLY()
+        FLYING = true
+        local BG = Instance.new('BodyGyro')
+        local BV = Instance.new('BodyVelocity')
+        BG.P = 9e4
+        BG.Parent = T
+        BV.Parent = T
+        BG.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+        BG.CFrame = T.CFrame
+        BV.Velocity = Vector3.new(0, 0, 0)
+        BV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        task.spawn(function()
+            while FLYING do
+                task.wait()
+                if not flyToggle and Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') then
+                    Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid').PlatformStand = true
+                end
+                if CONTROL.L + CONTROL.R ~= 0 or CONTROL.F + CONTROL.B ~= 0 or CONTROL.Q + CONTROL.E ~= 0 then
+                    SPEED = flySpeed
+                elseif not (CONTROL.L + CONTROL.R ~= 0 or CONTROL.F + CONTROL.B ~= 0 or CONTROL.Q + CONTROL.E ~= 0) and SPEED ~= 0 then
+                    SPEED = 0
+                end
+                if (CONTROL.L + CONTROL.R) ~= 0 or (CONTROL.F + CONTROL.B) ~= 0 or (CONTROL.Q + CONTROL.E) ~= 0 then
+                    BV.Velocity = ((workspace.CurrentCamera.CoordinateFrame.lookVector * (CONTROL.F + CONTROL.B)) + ((workspace.CurrentCamera.CoordinateFrame * CFrame.new(CONTROL.L + CONTROL.R, (CONTROL.F + CONTROL.B + CONTROL.Q + CONTROL.E) * 0.2, 0).p) - workspace.CurrentCamera.CoordinateFrame.p)) * SPEED
+                    lCONTROL = {F = CONTROL.F, B = CONTROL.B, L = CONTROL.L, R = CONTROL.R}
+                elseif (CONTROL.L + CONTROL.R) == 0 and (CONTROL.F + CONTROL.B) == 0 and (CONTROL.Q + CONTROL.E) == 0 and SPEED ~= 0 then
+                    BV.Velocity = ((workspace.CurrentCamera.CoordinateFrame.lookVector * (lCONTROL.F + lCONTROL.B)) + ((workspace.CurrentCamera.CoordinateFrame * CFrame.new(lCONTROL.L + lCONTROL.R, (lCONTROL.F + lCONTROL.B + CONTROL.Q + CONTROL.E) * 0.2, 0).p) - workspace.CurrentCamera.CoordinateFrame.p)) * SPEED
+                else
+                    BV.Velocity = Vector3.new(0, 0, 0)
+                end
+                BG.CFrame = workspace.CurrentCamera.CoordinateFrame
+            end
+            CONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+            lCONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
+            SPEED = 0
+            BG:Destroy()
+            BV:Destroy()
+            if Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') then
+                Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid').PlatformStand = false
+            end
+        end)
+    end
+    flyKeyDown = IYMouse.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            local KEY = input.KeyCode.Name
+            if KEY == "W" then
+                CONTROL.F = flySpeed
+            elseif KEY == "S" then
+                CONTROL.B = -flySpeed
+            elseif KEY == "A" then
+                CONTROL.L = -flySpeed
+            elseif KEY == "D" then
+                CONTROL.R = flySpeed
+            elseif KEY == "E" then
+                CONTROL.Q = flySpeed * 2
+            elseif KEY == "Q" then
+                CONTROL.E = -flySpeed * 2
+            end
+            pcall(function() workspace.CurrentCamera.CameraType = Enum.CameraType.Track end)
+        end
+    end)
+    flyKeyUp = IYMouse.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            local KEY = input.KeyCode.Name
+            if KEY == "W" then
+                CONTROL.F = 0
+            elseif KEY == "S" then
+                CONTROL.B = 0
+            elseif KEY == "A" then
+                CONTROL.L = 0
+            elseif KEY == "D" then
+                CONTROL.R = 0
+            elseif KEY == "E" then
+                CONTROL.Q = 0
+            elseif KEY == "Q" then
+                CONTROL.E = 0
+            end
+        end
+    end)
+    FLY()
+end
+
+-- Fly Mobile
+local function NOFLY()
+    FLYING = false
+    if flyKeyDown then flyKeyDown:Disconnect() end
+    if flyKeyUp then flyKeyUp:Disconnect() end
+    if mfly1 then mfly1:Disconnect() end
+    if mfly2 then mfly2:Disconnect() end
+    if Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') then
+        Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid').PlatformStand = false
+    end
+    pcall(function() workspace.CurrentCamera.CameraType = Enum.CameraType.Custom end)
+end
+
+local function UnMobileFly()
+    pcall(function()
+        FLYING = false
+        local root = Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+        if root:FindFirstChild("BodyVelocity") then root:FindFirstChild("BodyVelocity"):Destroy() end
+        if root:FindFirstChild("BodyGyro") then root:FindFirstChild("BodyGyro"):Destroy() end
+        if Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid') then
+            Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid').PlatformStand = false
+        end
+        if mfly1 then mfly1:Disconnect() end
+        if mfly2 then mfly2:Disconnect() end
+    end)
+end
+
+local function MobileFly()
+    UnMobileFly()
+    FLYING = true
+
+    local root = Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+    local camera = workspace.CurrentCamera
+    local v3none = Vector3.new()
+    local v3zero = Vector3.new(0, 0, 0)
+    local v3inf = Vector3.new(9e9, 9e9, 9e9)
+
+    local controlModule = require(Players.LocalPlayer.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+    local bv = Instance.new("BodyVelocity")
+    bv.Name = "BodyVelocity"
+    bv.Parent = root
+    bv.MaxForce = v3zero
+    bv.Velocity = v3zero
+
+    local bg = Instance.new("BodyGyro")
+    bg.Name = "BodyGyro"
+    bg.Parent = root
+    bg.MaxTorque = v3inf
+    bg.P = 1000
+    bg.D = 50
+
+    mfly1 = Players.LocalPlayer.CharacterAdded:Connect(function()
+        local newRoot = Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+        local newBv = Instance.new("BodyVelocity")
+        newBv.Name = "BodyVelocity"
+        newBv.Parent = newRoot
+        newBv.MaxForce = v3zero
+        newBv.Velocity = v3zero
+
+        local newBg = Instance.new("BodyGyro")
+        newBg.Name = "BodyGyro"
+        newBg.Parent = newRoot
+        newBg.MaxTorque = v3inf
+        newBg.P = 1000
+        newBg.D = 50
+    end)
+
+    mfly2 = game:GetService("RunService").RenderStepped:Connect(function()
+        root = Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+        camera = workspace.CurrentCamera
+        if Players.LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid") and root and root:FindFirstChild("BodyVelocity") and root:FindFirstChild("BodyGyro") then
+            local humanoid = Players.LocalPlayer.Character:FindFirstChildWhichIsA("Humanoid")
+            local VelocityHandler = root:FindFirstChild("BodyVelocity")
+            local GyroHandler = root:FindFirstChild("BodyGyro")
+
+            VelocityHandler.MaxForce = v3inf
+            GyroHandler.MaxTorque = v3inf
+            humanoid.PlatformStand = true
+            GyroHandler.CFrame = camera.CoordinateFrame
+            VelocityHandler.Velocity = v3none
+
+            local direction = controlModule:GetMoveVector()
+            if direction.X > 0 then
+                VelocityHandler.Velocity = VelocityHandler.Velocity + camera.CFrame.RightVector * (direction.X * (flySpeed * 50))
+            end
+            if direction.X < 0 then
+                VelocityHandler.Velocity = VelocityHandler.Velocity + camera.CFrame.RightVector * (direction.X * (flySpeed * 50))
+            end
+            if direction.Z > 0 then
+                VelocityHandler.Velocity = VelocityHandler.Velocity - camera.CFrame.LookVector * (direction.Z * (flySpeed * 50))
+            end
+            if direction.Z < 0 then
+                VelocityHandler.Velocity = VelocityHandler.Velocity - camera.CFrame.LookVector * (direction.Z * (flySpeed * 50))
+            end
+        end
+    end)
+end
+
+-- Speed Function
+local function setSpeed(val)
+    local humanoid = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.WalkSpeed = val
+    end
+end
+
+-- Jump Power Function
+local function setJumpPower(val)
+    local humanoid = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid.JumpPower = val
+    end
+end
+
+-- Gravity Function
+local function setGravity(val)
+    Workspace.Gravity = val
+end
+
+-- Spinbot Function
+local function applySpin(character, speed)
+    local head = character:WaitForChild("Head")
+    for _, v in pairs(head:GetChildren()) do
+        if v.Name == "Spinning" then
+            v:Destroy()
+        end
+    end
+    if speed > 0 then
+        local Spin = Instance.new("BodyAngularVelocity")
+        Spin.Name = "Spinning"
+        Spin.Parent = head
+        Spin.MaxTorque = Vector3.new(0, math.huge, 0)
+        Spin.AngularVelocity = Vector3.new(0, speed, 0)
+        print("Spinbot activated on Head with speed: " .. speed)
+    end
+end
+
+-- Window Setup
+local Window = Library:CreateWindow({
+    Title = "Xecel",
+    Footer = "Made by UlazTT",
+    Icon = nil,
+    NotifySide = "RightTop",
+    ShowCustomCursor = true,
+})
+
+-- Show "Script Loaded Successfully!" notification (RightTop)
+Library:Notify({
+    Title = "Script Status",
+    Description = "Script Loaded Successfully!",
+    Time = 3,
+})
+
+-- Show "WARNING!" notification (Left)
+Library:SetNotifySide("Left")
+Library:Notify({
+    Title = "WARNING!",
+    Description = "If you get banned while using this script, please contact us.",
+    Time = 15,
+})
+Library:SetNotifySide("Right") -- Revert back to Right for subsequent notifications
+
+-- Mock Config
+local Config = {
+    Save = function()
+        SaveManager:Save()
+    end
+}
+
+-- Watermark Setup
+local FrameTimer = tick()
+local FrameCounter = 0
+local FPS = 60
+
+local WatermarkConnection = RunService.RenderStepped:Connect(function()
+    FrameCounter += 1
+    if (tick() - FrameTimer) >= 1 then
+        FPS = FrameCounter
+        FrameTimer = tick()
+        FrameCounter = 0
+    end
+    if Toggles.WatermarkToggle and Toggles.WatermarkToggle.Value then
+        Library:SetWatermark(('Xecel | %s fps | %s ms'):format(
+            math.floor(FPS),
+            math.floor(game:GetService('Stats').Network.ServerStatsItem['Data Ping']:GetValue())
+        ))
+    end
+end)
+
+-- Tabs (Removed Changelog tab)
+local Tabs = {
+    Main = Window:AddTab("Main", "house"),
+    Cheats = Window:AddTab("Cheats", "bug"),
+    Combat = Window:AddTab("Combat", "crosshair"),
+    Misc = Window:AddTab("Misc", "archive"),
+    LocalPlayer = Window:AddTab("Local Player", "user-round"),
+    Teleports = Window:AddTab("Teleports","map-pin"),
+    Visuals = Window:AddTab("Visuals", "eye"),
+    ["UI Settings"] = Window:AddTab("UI Settings", "settings"),
+}
+
+-- Add Misc group and Performance group to Misc tab
+local MiscGroupBox = Tabs.Misc:AddLeftGroupbox("Misc", "user")
+local PerformanceGroupBox = Tabs.Misc:AddRightGroupbox("Performance", "gauge")
+
+-- Infinite Jump Toggle with Keybind
+local InfJumpToggle = MiscGroupBox:AddToggle("InfJump", {
+    Text = "Infinite Jump",
+    Default = false,
+    Tooltip = "Allows you to jump repeatedly without touching the ground",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            infJumpConnection = UserInputService.JumpRequest:Connect(function()
+                local char = Players.LocalPlayer.Character
+                local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+            end)
+            Library:Notify({
+                Title = "Infinite Jump",
+                Description = "Infinite Jump enabled",
+                Time = 3,
+            })
+        else
+            if infJumpConnection then
+                infJumpConnection:Disconnect()
+                infJumpConnection = nil
+            end
+            Library:Notify({
+                Title = "Infinite Jump",
+                Description = "Infinite Jump disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+InfJumpToggle:AddKeyPicker("InfJumpKeybind", {
+    Text = "Infinite Jump Keybind",
+    Default = "H",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.InfJump:SetValue(not Toggles.InfJump.Value)
+    end,
+})
+
+-- Noclip Toggle with Keybind
+local NoclipToggle = MiscGroupBox:AddToggle("Noclip", {
+    Text = "Noclip",
+    Default = false,
+    Tooltip = "Allows you to pass through walls and objects",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            noclipConnection = RunService.Stepped:Connect(function()
+                local char = Players.LocalPlayer.Character
+                if char then
+                    for _, part in ipairs(char:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.CanCollide = false
+                        end
+                    end
+                end
+            end)
+            Library:Notify({
+                Title = "Noclip",
+                Description = "Noclip enabled",
+                Time = 3,
+            })
+        else
+            if noclipConnection then
+                noclipConnection:Disconnect()
+                noclipConnection = nil
+            end
+            Library:Notify({
+                Title = "Noclip",
+                Description = "Noclip disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+NoclipToggle:AddKeyPicker("NoclipKeybind", {
+    Text = "Noclip Keybind",
+    Default = "N",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.Noclip:SetValue(not Toggles.Noclip.Value)
+    end,
+})
+
+-- Jerk (Tool) Toggle with Keybind
+MiscGroupBox:AddToggle("JerkToolToggle", {
+    Text = "Jerk (Tool)",
+    Default = false,
+    Tooltip = "Equips a tool that triggers a jerking animation when active",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            safeCall(function()
+                niggas()
+                Library:Notify({
+                    Title = "Jerk (Tool)",
+                    Description = "Jerk tool equipped in backpack",
+                    Time = 3,
+                })
+            end)
+        else
+            local backpack = LocalPlayer:FindFirstChildWhichIsA("Backpack")
+            if backpack then
+                local tool = backpack:FindFirstChild("jerk")
+                if tool then
+                    tool:Destroy()
+                end
+            end
+            Library:Notify({
+                Title = "Jerk (Tool)",
+                Description = "Jerk tool removed",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+}):AddKeyPicker("JerkToolKeybind", {
+    Text = "Jerk Tool Keybind",
+    Default = "*",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.JerkToolToggle:SetValue(not Toggles.JerkToolToggle.Value)
+    end,
+})
+
+-- Jerk (Animation) Toggle with Keybind
+MiscGroupBox:AddToggle("JerkAnimationToggle", {
+    Text = "Jerk (Animation)",
+    Default = false,
+    Tooltip = "Plays a jerking animation continuously when enabled",
+    Risky = true,
+    Callback = function(state)
+        jerkAnimationRunning = state
+        if state then
+            safeCall(function()
+                playAnimation()
+                Library:Notify({
+                    Title = "Jerk (Animation)",
+                    Description = "Jerk animation started",
+                    Time = 3,
+                })
+            end)
+        else
+            jerkAnimationRunning = false
+            Library:Notify({
+                Title = "Jerk (Animation)",
+                Description = "Jerk animation stopped",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+}):AddKeyPicker("JerkAnimationKeybind", {
+    Text = "Jerk Animation Keybind",
+    Default = "J",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.JerkAnimationToggle:SetValue(not Toggles.JerkAnimationToggle.Value)
+    end,
+})
+
+-- Fly Toggle with Keybind
+local FlyToggle = MiscGroupBox:AddToggle("FlyToggle", {
+    Text = "Enable Fly",
+    Default = false,
+    Tooltip = "Enables flying for your character",
+    Risky = true,
+    Callback = function(state)
+        flyToggle = state
+        if state then
+            if UserInputService.TouchEnabled then
+                MobileFly()
+                Library:Notify({
+                    Title = "Fly",
+                    Description = "Fly enabled (Mobile)",
+                    Time = 3,
+                })
+            else
+                sFLY()
+                Library:Notify({
+                    Title = "Fly",
+                    Description = "Fly enabled (PC)",
+                    Time = 3,
+                })
+            end
+        else
+            NOFLY()
+            UnMobileFly()
+            Library:Notify({
+                Title = "Fly",
+                Description = "Fly disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+FlyToggle:AddKeyPicker("FlyKeybind", {
+    Text = "Fly Keybind",
+    Default = "F",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.FlyToggle:SetValue(not Toggles.FlyToggle.Value)
+    end,
+})
+
+-- Fly Slider
+MiscGroupBox:AddSlider("FlySpeed", {
+    Text = "Fly Speed",
+    Default = 1,
+    Min = 1,
+    Max = 20,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjust the speed of flying",
+    Callback = function(Value)
+        flySpeed = Value
+        if FLYING then
+            task.spawn(function()
+                while FLYING do
+                    task.wait(0.1)
+                    if UserInputService.TouchEnabled then
+                        local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                        if root and root:FindFirstChild("BodyVelocity") then
+                            local bv = root:FindFirstChild("BodyVelocity")
+                            bv.Velocity = bv.Velocity.Unit * (flySpeed * 50)
+                        end
+                    end
+                end
+            end)
+        end
+    end,
+})
+
+-- Spinbot Toggle
+MiscGroupBox:AddToggle("SpinbotToggle", {
+    Text = "Enable Spinbot",
+    Default = false,
+    Tooltip = "Makes your character's head spin continuously",
+    Risky = true,
+    Callback = function(state)
+        local character = LocalPlayer.Character
+        if state then
+            if character then
+                applySpin(character, spinSpeed)
+            end
+            spinConnection = LocalPlayer.CharacterAdded:Connect(function(newCharacter)
+                applySpin(newCharacter, spinSpeed)
+                print("Spinbot reapplied on character respawn")
+            end)
+            Library:Notify({
+                Title = "Spinbot",
+                Description = "Spinbot enabled",
+                Time = 3,
+            })
+        else
+            if character then
+                local head = character:FindFirstChild("Head")
+                if head then
+                    for _, v in pairs(head:GetChildren()) do
+                        if v.Name == "Spinning" then
+                            v:Destroy()
+                        end
+                    end
+                end
+            end
+            if spinConnection then
+                spinConnection:Disconnect()
+                spinConnection = nil
+            end
+            Library:Notify({
+                Title = "Spinbot",
+                Description = "Spinbot disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Spinbot Slider
+MiscGroupBox:AddSlider("SpinSpeed", {
+    Text = "Spin Speed",
+    Default = 10,
+    Min = 0,
+    Max = 50,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjust the spin speed of your character (radians per second)",
+    Callback = function(Value)
+        spinSpeed = Value
+        if Toggles.SpinbotToggle and Toggles.SpinbotToggle.Value then
+            local character = LocalPlayer.Character
+            if character then
+                applySpin(character, spinSpeed)
+            end
+        end
+    end,
+})
+
+-- Cheats Tab: Commands Groupbox (Removed OP Groupbox)
+local CommandsGroupBox = Tabs.Cheats:AddRightGroupbox("Commands", "terminal")
+
+local tpConnection
+CommandsGroupBox:AddToggle("TpCommands", {
+    Text = "Teleport Commands",
+    Default = false,
+    Tooltip = "Enables teleportation to another player by typing /tp followed by their name",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            local Players = game:GetService("Players")
+            local lp = Players.LocalPlayer
+            tpConnection = Players.LocalPlayer.Chatted:Connect(function(message)
+                if message:lower():sub(1, 3) == "/tp" then
+                    local targetName = message:sub(5):lower():match("^%s*(.-)%s*$") -- Trim whitespace
+                    if targetName and targetName ~= "" then
+                        local targetPlayer = nil
+                        for _, player in ipairs(Players:GetPlayers()) do
+                            if player.Name:lower():find(targetName) == 1 then
+                                targetPlayer = player
+                                break
+                            end
+                        end
+                        if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local targetHRP = targetPlayer.Character.HumanoidRootPart
+                            local localHRP = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+                            if localHRP then
+                                localHRP.CFrame = targetHRP.CFrame + Vector3.new(0, 2, 0) -- Teleport slightly above target
+                            end
+                        end
+                    end
+                end
+            end)
+            Library:Notify({
+                Title = "Teleport Commands",
+                Description = "Teleport Commands enabled",
+                Time = 3,
+            })
+        else
+            if tpConnection then
+                tpConnection:Disconnect()
+                tpConnection = nil
+            end
+            Library:Notify({
+                Title = "Teleport Commands",
+                Description = "Teleport Commands disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+local flingConnection
+CommandsGroupBox:AddToggle("Fling Commands", {
+    Text = "Fling Commands",
+    Default = false,
+    Tooltip = "Enables flinging another player by typing /fling followed by their name",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            local Players = game:GetService("Players")
+            local RunService = game:GetService("RunService")
+            local Player = Players.LocalPlayer
+
+            getgenv().OldPos = nil
+            getgenv().FPDH = workspace.FallenPartsDestroyHeight
+
+            local function Message(Title, Text, Time)
+                game:GetService("StarterGui"):SetCore("SendNotification", {
+                    Title = Title,
+                    Text = Text,
+                    Duration = Time or 5
+                })
+            end
+
+            local function SkidFling(TargetPlayer)
+                local Character = Player.Character
+                local Humanoid = Character and Character:FindFirstChildOfClass("Humanoid")
+                local RootPart = Humanoid and Humanoid.RootPart
+                local TCharacter = TargetPlayer.Character
+                if not TCharacter then return Message("Error", TargetPlayer.Name .. " has no character", 2) end
+               
+                local THumanoid
+                local TRootPart
+                local THead
+                local Accessory
+                local Handle
+                if TCharacter:FindFirstChildOfClass("Humanoid") then
+                    THumanoid = TCharacter:FindFirstChildOfClass("Humanoid")
+                end
+                if THumanoid and THumanoid.RootPart then
+                    TRootPart = THumanoid.RootPart
+                end
+                if TCharacter:FindFirstChild("Head") then
+                    THead = TCharacter.Head
+                end
+                if TCharacter:FindFirstChildOfClass("Accessory") then
+                    Accessory = TCharacter:FindFirstChildOfClass("Accessory")
+                end
+                if Accessory and Accessory:FindFirstChild("Handle") then
+                    Handle = Accessory.Handle
+                end
+                if Character and Humanoid and RootPart then
+                    if RootPart.Velocity.Magnitude < 50 then
+                        getgenv().OldPos = RootPart.CFrame
+                    end
+                   
+                    if THumanoid and THumanoid.Sit then
+                        return Message("Error", TargetPlayer.Name .. " is sitting", 2)
+                    end
+                   
+                    if THead then
+                        workspace.CurrentCamera.CameraSubject = THead
+                    elseif Handle then
+                        workspace.CurrentCamera.CameraSubject = Handle
+                    elseif THumanoid and TRootPart then
+                        workspace.CurrentCamera.CameraSubject = THumanoid
+                    end
+                   
+                    if not TCharacter:FindFirstChildWhichIsA("BasePart") then
+                        return Message("Error", TargetPlayer.Name .. " has no valid parts", 2)
+                    end
+                   
+                    local FPos = function(BasePart, Pos, Ang)
+                        RootPart.CFrame = CFrame.new(BasePart.Position) * Pos * Ang
+                        Character:SetPrimaryPartCFrame(CFrame.new(BasePart.Position) * Pos * Ang)
+                        RootPart.Velocity = Vector3.new(9e7, 9e7 * 10, 9e7)
+                        RootPart.RotVelocity = Vector3.new(9e8, 9e8, 9e8)
+                    end
+                   
+                    local SFBasePart = function(BasePart)
+                        local TimeToWait = 3 -- 3 seconds fling
+                        local Time = tick()
+                        local Angle = 0
+                        repeat
+                            if RootPart and THumanoid then
+                                if BasePart.Velocity.Magnitude < 50 then
+                                    Angle = Angle + 100
+                                    FPos(BasePart, CFrame.new(0, 1.5, 0) + THumanoid.MoveDirection * BasePart.Velocity.Magnitude / 1.25, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0) + THumanoid.MoveDirection * BasePart.Velocity.Magnitude / 1.25, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, 1.5, 0) + THumanoid.MoveDirection * BasePart.Velocity.Magnitude / 1.25, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0) + THumanoid.MoveDirection * BasePart.Velocity.Magnitude / 1.25, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, 1.5, 0) + THumanoid.MoveDirection, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0) + THumanoid.MoveDirection, CFrame.Angles(math.rad(Angle), 0, 0))
+                                    task.wait()
+                                else
+                                    FPos(BasePart, CFrame.new(0, 1.5, THumanoid.WalkSpeed), CFrame.Angles(math.rad(90), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, -THumanoid.WalkSpeed), CFrame.Angles(0, 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, 1.5, THumanoid.WalkSpeed), CFrame.Angles(math.rad(90), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0), CFrame.Angles(math.rad(90), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0), CFrame.Angles(0, 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0), CFrame.Angles(math.rad(90), 0, 0))
+                                    task.wait()
+                                    FPos(BasePart, CFrame.new(0, -1.5, 0), CFrame.Angles(0, 0, 0))
+                                    task.wait()
+                                end
+                            end
+                        until Time + TimeToWait < tick()
+                    end
+                   
+                    workspace.FallenPartsDestroyHeight = 0/0
+                   
+                    local BV = Instance.new("BodyVelocity")
+                    BV.Parent = RootPart
+                    BV.Velocity = Vector3.new(0, 0, 0)
+                    BV.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+                   
+                    Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+                   
+                    if TRootPart then
+                        SFBasePart(TRootPart)
+                    elseif THead then
+                        SFBasePart(THead)
+                    elseif Handle then
+                        SFBasePart(Handle)
+                    else
+                        return Message("Error", TargetPlayer.Name .. " has no valid parts", 2)
+                    end
+                   
+                    BV:Destroy()
+                    Humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+                    workspace.CurrentCamera.CameraSubject = Humanoid
+                   
+                    if getgenv().OldPos then
+                        repeat
+                            RootPart.CFrame = getgenv().OldPos * CFrame.new(0, .5, 0)
+                            Character:SetPrimaryPartCFrame(CFrame.new(BasePart.Position) * Pos * Ang)
+                            Humanoid:ChangeState("GettingUp")
+                            for _, part in pairs(Character:GetChildren()) do
+                                if part:IsA("BasePart") then
+                                    part.Velocity, part.RotVelocity = Vector3.new(), Vector3.new()
+                                end
+                            end
+                            task.wait()
+                        until (RootPart.Position - getgenv().OldPos.p).Magnitude < 25
+                        workspace.FallenPartsDestroyHeight = getgenv().FPDH
+                    end
+                else
+                    return Message("Error", "Your character is not ready", 2)
+                end
+            end
+
+            flingConnection = Players.LocalPlayer.Chatted:Connect(function(message)
+                if message:lower():sub(1, 6) == "/fling" then
+                    local targetName = message:sub(8):lower():match("^%s*(.-)%s*$") -- Trim whitespace
+                    if targetName and targetName ~= "" then
+                        local targetPlayer = nil
+                        for _, player in ipairs(Players:GetPlayers()) do
+                            if player.Name:lower():find(targetName) == 1 and player ~= Player then
+                                targetPlayer = player
+                                break
+                            end
+                        end
+                        if targetPlayer then
+                            SkidFling(targetPlayer)
+                            Message("Success", "Flung " .. targetPlayer.Name .. " for 3 seconds", 2)
+                        else
+                            Message("Error", "Player not found: " .. targetName, 2)
+                        end
+                    else
+                        Message("Error", "Enter a valid player name", 2)
+                    end
+                end
+            end)
+            Library:Notify({
+                Title = "Fling Commands",
+                Description = "Fling Commands enabled",
+                Time = 3,
+            })
+        else
+            if flingConnection then
+                flingConnection:Disconnect()
+                flingConnection = nil
+            end
+            if getgenv().OldPos and Player.Character and Player.Character:FindFirstChild("HumanoidRootPart") then
+                local RootPart = Player.Character.HumanoidRootPart
+                RootPart.CFrame = getgenv().OldPos
+                workspace.FallenPartsDestroyHeight = getgenv().FPDH or -500
+                getgenv().OldPos = nil
+                getgenv().FPDH = nil
+            end
+            Library:Notify({
+                Title = "Fling Commands",
+                Description = "Fling Commands disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Touch Fling Script
+local hiddenfling = false
+local flingPower = 50000
+local lp = Players.LocalPlayer
+
+if not ReplicatedStorage:FindFirstChild("juisdfj0i32i0eidsuf0iok") then
+    local detection = Instance.new("Decal")
+    detection.Name = "juisdfj0i32i0eidsuf0iok"
+    detection.Parent = ReplicatedStorage
+end
+
+local function fling()
+    local hrp, c, vel, movel = nil, nil, nil, 0.1
+   
+    while true do
+        RunService.Heartbeat:Wait()
+        if hiddenfling then
+            while hiddenfling and not (c and c.Parent and hrp and hrp.Parent) do
+                RunService.Heartbeat:Wait()
+                c = lp.Character
+                hrp = c and c:FindFirstChild("HumanoidRootPart")
+            end
+
+            if hiddenfling then
+                vel = hrp.Velocity
+                hrp.Velocity = vel * flingPower + Vector3.new(0, flingPower, 0)
+                RunService.RenderStepped:Wait()
+                if c and c.Parent and hrp and hrp.Parent then
+                    hrp.Velocity = vel
+                end
+                RunService.Stepped:Wait()
+                if c and c.Parent and hrp and hrp.Parent then
+                    hrp.Velocity = vel + Vector3.new(0, movel, 0)
+                    movel = movel * -1
+                end
+            end
+        end
+    end
+end
+
+task.spawn(fling)
+
+-- Enable Touch Fling Button
+CommandsGroupBox:AddButton("Enable Touch Fling", function()
+    hiddenfling = true
+    Toggles.Noclip:SetValue(true) -- Enable Noclip when Touch Fling is enabled
+    Library:Notify({
+        Title = "Touch Fling",
+        Description = "Touch Fling enabled",
+        Time = 3,
+    })
+end)
+
+-- Disable Touch Fling Button
+CommandsGroupBox:AddButton("Disable Touch Fling", function()
+    hiddenfling = false
+    Toggles.Noclip:SetValue(false) -- Disable Noclip when Touch Fling is disabled
+    Library:Notify({
+        Title = "Touch Fling",
+        Description = "Touch Fling disabled",
+        Time = 3,
+    })
+end)
+
+-- Fling All Button
+CommandsGroupBox:AddButton("Fling All", function()
+    local success, err = pcall(function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/M5jkt3CV"))()
+    end)
+    if success then
+        Library:Notify({
+            Title = "Fling All",
+            Description = "Fling All script executed successfully",
+            Time = 3,
+        })
+    else
+        Library:Notify({
+            Title = "Error",
+            Description = "Failed to execute Fling All script: " .. tostring(err),
+            Time = 5,
+        })
+    end
+end)
+
+-- Anti Cheat Patcher Groupbox
+local AntiCheatPatcherGroupBox = Tabs.Cheats:AddRightGroupbox("Anti Cheat Patcher", "shield-off")
+
+AntiCheatPatcherGroupBox:AddToggle("RemoteAntiCheatBlock", {
+    Text = "Remote Anti Cheat Block",
+    Default = false,
+    Tooltip = "Blocks remote anti-cheat mechanisms",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            pcall(function()
+                loadstring(game:HttpGet("https://pastebin.com/raw/zuLLbBHq"))()
+                Library:Notify({
+                    Title = "Remote Anti Cheat Block",
+                    Description = "Anti-cheat block script executed",
+                    Time = 3,
+                })
+            end)
+        else
+            Library:Notify({
+                Title = "Remote Anti Cheat Block",
+                Description = "Anti-cheat block cannot be disabled (script runs once)",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Combat Tab: Attach and TP Player Groupbox (Removed Murderer Groupbox)
+local AttachTPGroupBox = Tabs.Combat:AddLeftGroupbox("Attach and TP Player", "user-plus")
+
+AttachTPGroupBox:AddToggle("TPRandomLoop", {
+    Text = "TP to Random (LOOP!)",
+    Default = false,
+    Tooltip = "Continuously teleports to random players in a loop",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            pcall(function()
+                loadstring(game:HttpGet("https://pastebin.com/raw/ibCfFY1c"))()
+                Library:Notify({
+                    Title = "TP to Random (LOOP!)",
+                    Description = "Random teleport loop enabled",
+                    Time = 3,
+                })
+            end)
+        else
+            Library:Notify({
+                Title = "TP to Random (LOOP!)",
+                Description = "Random teleport loop disabled (if supported by script)",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+}):AddKeyPicker("TPRandomLoopKeybind", {
+    Text = "TP Random Loop Keybind",
+    Default = "L",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.TPRandomLoop:SetValue(not Toggles.TPRandomLoop.Value)
+    end,
+})
+
+-- Local Player Tab: Anti's Groupbox
+local AntislThingsGroupBox = Tabs.LocalPlayer:AddRightGroupbox("Anti's", "shield-user")
+
+AntislThingsGroupBox:AddToggle("AntiAFK", {
+    Text = "Anti AFK",
+    Default = false,
+    Tooltip = "Prevents being kicked for inactivity",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            local Players = game:GetService("Players")
+            local vu = game:GetService("VirtualUser")
+            local player = Players.LocalPlayer
+
+            local afkConnection
+            afkConnection = player.Idled:Connect(function()
+                vu:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                task.wait(1)
+                vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+            end)
+
+            Library:Notify({
+                Title = "Anti AFK",
+                Description = "Anti AFK enabled without getting kicked",
+                Time = 3,
+            })
+
+            getgenv().AntiAFKConnection = afkConnection
+        else
+            if getgenv().AntiAFKConnection then
+                getgenv().AntiAFKConnection:Disconnect()
+                getgenv().AntiAFKConnection = nil
+            end
+            Library:Notify({
+                Title = "Anti AFK",
+                Description = "Anti AFK disabled",
+                Time = 3,
+            })
+        end
+    end,
+})
+
+AntislThingsGroupBox:AddToggle("AntiFling", {
+    Text = "Anti Fling",
+    Default = false,
+    Tooltip = "Prevents being flung by fast-moving parts and disables sitting",
+    Risky = true,
+    Callback = function(Value)
+        if getgenv().AntiFlingRunning and Value then
+            Library:Notify({
+                Title = "Anti Fling",
+                Description = "Script is already running",
+                Time = 3,
+            })
+            Toggles.AntiFling:SetValue(false)
+            return
+        end
+        getgenv().AntiFlingRunning = Value
+        if Value then
+            local Players = game:GetService("Players")
+            local RunService = game:GetService("RunService")
+            local player = Players.LocalPlayer
+            if not player then
+                warn("[AntiFling] LocalPlayer not found.")
+                return
+            end
+            local lastPositions = setmetatable({}, {__mode = "k"})
+            local range = 20
+            local overlapParams = OverlapParams.new()
+            overlapParams.FilterType = Enum.RaycastFilterType.Exclude
+            local currentCharacter = player.Character
+            local humanoid
+            local function setupCharacter(char)
+                if not char then return end
+                currentCharacter = char
+                humanoid = char:FindFirstChildOfClass("Humanoid") or char:WaitForChild("Humanoid", 5)
+                overlapParams.FilterDescendantsInstances = {char}
+                lastPositions = setmetatable({}, {__mode = "k"})
+                if humanoid then
+                    pcall(function()
+                        humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+                    end)
+                end
+                print("[AntiFling] character set ->", tostring(char.Name))
+            end
+            if not currentCharacter or not currentCharacter.Parent then
+                currentCharacter = player.Character or player.CharacterAdded:Wait()
+            end
+            setupCharacter(currentCharacter)
+            player.CharacterAdded:Connect(function(char) setupCharacter(char) end)
+            RunService.Heartbeat:Connect(function()
+                local char = player.Character
+                if not char or not char.Parent then return end
+                overlapParams.FilterDescendantsInstances = {char}
+                local cf, size = char:GetBoundingBox()
+                local regionSize = size + Vector3.new(range, range, range)
+                local ok, parts = pcall(function()
+                    return workspace:GetPartBoundsInBox(cf, regionSize, overlapParams)
+                end)
+                if not ok or not parts then return end
+                for _, part in ipairs(parts) do
+                    if part and part:IsA("BasePart") then
+                        pcall(function() part.AssemblyLinearVelocity = Vector3.new(0, 0, 0) end)
+                        pcall(function() part.AssemblyAngularVelocity = Vector3.new(0, 0, 0) end)
+                        pcall(function() part.Velocity = Vector3.new(0, 0, 0) end)
+                        pcall(function() part.RotVelocity = Vector3.new(0, 0, 0) end)
+                        local lastPos = lastPositions[part]
+                        if lastPos and (part.Position - lastPos).Magnitude > 1 then
+                            pcall(function() part.CanCollide = false end)
+                        end
+                        lastPositions[part] = part.Position
+                    end
+                end
+            end)
+        end
+    end,
+})
+
+local AntiVoidConnection
+AntislThingsGroupBox:AddToggle("AntiVoid", {
+    Text = "Anti Void",
+    Default = false,
+    Tooltip = "Prevents falling into the void by teleported to a safe position",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            local Players = game:GetService("Players")
+            local RunService = game:GetService("RunService")
+            local player = Players.LocalPlayer
+
+            AntiVoidConnection = RunService.Heartbeat:Connect(function()
+                local char = player.Character
+                local hrp = char and char:FindFirstChild("HumanoidRootPart")
+                if hrp and hrp.Position.Y < -10 then
+                    hrp.CFrame = CFrame.new(0, 50, 0)
+                    Library:Notify({
+                        Title = "Anti Void",
+                        Description = "Teleported to safe position to prevent void death",
+                        Time = 3,
+                    })
+                end
+            end)
+
+            Library:Notify({
+                Title = "Anti Void",
+                Description = "Anti Void enabled",
+                Time = 3,
+            })
+        else
+            if AntiVoidConnection then
+                AntiVoidConnection:Disconnect()
+                AntiVoidConnection = nil
+            end
+            Library:Notify({
+                Title = "Anti Void",
+                Description = "Anti Void disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+AntislThingsGroupBox:AddToggle("AntiStunSlowed", {
+    Text = "Anti Stun + Anti Slowed",
+    Default = false,
+    Tooltip = "Prevents character from being stunned or slowed",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            _G.StunSlowedBypass = game:GetService("RunService").RenderStepped:Connect(function()
+                local char = game.Players.LocalPlayer.Character
+                if char then
+                    if char:FindFirstChild("Stunned") then
+                        char.Stunned:Destroy()
+                    end
+                    local hum = char:FindFirstChild("Humanoid")
+                    if hum then
+                        hum.PlatformStand = false
+                        if hum.WalkSpeed < 20 then
+                            hum.WalkSpeed = 20
+                        end
+                    end
+                end
+            end)
+           
+            Library:Notify({
+                Title = "Anti Stun + Anti Slowed",
+                Description = "Anti Stun and Anti Slowed enabled",
+                Time = 3,
+            })
+        else
+            if _G.StunSlowedBypass then
+                _G.StunSlowedBypass:Disconnect()
+                _G.StunSlowedBypass = nil
+            end
+           
+            Library:Notify({
+                Title = "Anti Stun + Anti Slowed",
+                Description = "Anti Stun and Anti Slowed disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+AntislThingsGroupBox:AddToggle("AntiStealerAndIPLogger", {
+    Text = "Anti Stealer and Anti IP Logger",
+    Default = false,
+    Tooltip = "Protects against script stealers and IP loggers",
+    Risky = true,
+    Callback = function(Value)
+        if Value then
+            getgenv().notif = newcclosure(function(_,t,d)
+                Library:Notify({
+                    Title = _,
+                    Description = t,
+                    Time = d,
+                })
+            end)
+
+            local ld; ld = hookfunction(loadstring, newcclosure(function(code, _)
+                local string_blacklist = {
+                    "stealer",
+                    "stolen",
+                    "tobi's",
+                    "trade",
+                    "cmd.exe",
+                    "linkingservice",
+                    "messagebusservice",
+                    "trade",
+                    "gift",
+                    "ratt",
+                    "all your items",
+                    "getdiscuser",
+                    ":5000/",
+                    "canihazip",
+                    "ipify",
+                    "grabify",
+                    "ipinfo",
+                    "ipconfig",
+                    "myip",
+                    "externalip",
+                    "checkip",
+                    "mailbox",
+                }; for _,v in string_blacklist do
+                    if tostring(code):lower():find(v) then
+                        getgenv().notif("WARNING","Script execution halted; blacklisted string: " .. v, 10)
+                        return coroutine.yield();
+                    end;
+                end;
+               
+                if code:find('This file was protected with MoonSec V3') then
+                    local function constant_getter_name(code: string)
+                        local find_pos = code:find("return'';")
+                        if not find_pos then
+                            return;
+                        end
+
+                        local sub = code:sub(1, find_pos);
+
+                        local func_name;
+                        for name in sub:gmatch("()([%w_%.]+)%s*%=%s*function%s*%(") do
+                            func_name = name;
+                        end
+                        for name in sub:gmatch("function%s+([%w_%.]+)%s*%(") do
+                            func_name = name;
+                        end
+                        for name in sub:gmatch("local%s+function%s+([%w_%.]+)%s*%(") do
+                            func_name = name;
+                        end
+
+                        if func_name then
+                            return func_name;
+                        end
+                    end
+
+                    local function add_to_str(original: string, index: number, toInsert: string): string
+                        return original:sub(1, index - 1) .. toInsert .. original:sub(index);
+                    end
+
+                    local name = constant_getter_name(code);
+                    local var_loc, reference_loc = code:find(`={name}()`);
+                    local variable_name = code:sub(var_loc-1, var_loc-1);
+
+                    code = add_to_str(code, reference_loc+4, ([[
+                    local string_blacklist = {
+                        "stealer",
+                        "stolen",
+                        "tobi's",
+                        "trade",
+                        "cmd.exe",
+                        "linkingservice",
+                        "messagebusservice",
+                        "trade",
+                        "gift",
+                        "ratt",
+                        "all your items",
+                        "getdiscuser",
+                        ":5000/",
+                        "canihazip",
+                        "ipify",
+                        "grabify",
+                        "ipinfo",
+                        "ipconfig",
+                        "myip",
+                        "externalip",
+                        "checkip",
+                        "mailbox",
+                    }; for _,v in string_blacklist do
+                        if tostring(VAR_NAME):lower():find(v) then
+                            getgenv().notif("WARNING","Script execution halted; blacklisted string: " .. tostring(VAR_NAME),10)
+                            return coroutine.yield();
+                        end;
+                    end;
+                    ]]):gsub('VAR_NAME', variable_name));
+                end;
+
+                return ld(code, _);
+            end))
+           
+            Library:Notify({
+                Title = "Anti Stealer and Anti IP Logger",
+                Description = "Protection enabled successfully",
+                Time = 3,
+            })
+        else
+            Library:Notify({
+                Title = "Anti Stealer and Anti IP Logger",
+                Description = "Protection disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Local Player Tab: Boosts Groupbox
+local BoostsGroupBox = Tabs.LocalPlayer:AddLeftGroupbox("Boosts", "activity")
+
+-- Speed Slider
+BoostsGroupBox:AddSlider("Speed", {
+    Text = "Speed",
+    Default = 16,
+    Min = 16,
+    Max = 150,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjust the walking speed of your character",
+    Callback = function(Value)
+        speed = Value
+        if Toggles.SpeedToggle and Toggles.SpeedToggle.Value then
+            setSpeed(speed)
+        end
+    end,
+})
+
+-- Speed Toggle
+local SpeedToggle = BoostsGroupBox:AddToggle("SpeedToggle", {
+    Text = "Enable Speed",
+    Default = false,
+    Tooltip = "Enables custom walking speed for your character",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            setSpeed(speed)
+            Library:Notify({
+                Title = "Speed",
+                Description = "Custom speed enabled",
+                Time = 3,
+            })
+        else
+            setSpeed(16)
+            Library:Notify({
+                Title = "Speed",
+                Description = "Custom speed disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+SpeedToggle:AddKeyPicker("SpeedKeybind", {
+    Text = "Speed Keybind",
+    Default = "C",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.SpeedToggle:SetValue(not Toggles.SpeedToggle.Value)
+    end,
+})
+
+-- Jump Power Slider
+BoostsGroupBox:AddSlider("JumpPower", {
+    Text = "Jump Power",
+    Default = 50,
+    Min = 50,
+    Max = 200,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjust the jump power of your character",
+    Callback = function(Value)
+        jumpPower = Value
+        if Toggles.JumpToggle and Toggles.JumpToggle.Value then
+            setJumpPower(jumpPower)
+        end
+    end,
+})
+
+-- Jump Toggle
+local JumpToggle = BoostsGroupBox:AddToggle("JumpToggle", {
+    Text = "Enable Jump",
+    Default = false,
+    Tooltip = "Enables custom jump power for your character",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            setJumpPower(jumpPower)
+            Library:Notify({
+                Title = "Jump",
+                Description = "Custom jump power enabled",
+                Time = 3,
+            })
+        else
+            setJumpPower(50)
+            Library:Notify({
+                Title = "Jump",
+                Description = "Custom jump power disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Gravity Slider
+BoostsGroupBox:AddSlider("Gravity", {
+    Text = "Gravity",
+    Default = 30,
+    Min = 0,
+    Max = 500,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjust the gravity strength of the game world (default is 196.2)",
+    Callback = function(Value)
+        gravity = Value
+        if Toggles.GravityToggle and Toggles.GravityToggle.Value then
+            setGravity(gravity)
+        end
+    end,
+})
+
+-- Gravity Toggle
+local GravityToggle = BoostsGroupBox:AddToggle("GravityToggle", {
+    Text = "Enable Gravity",
+    Default = false,
+    Tooltip = "Enables custom gravity for the game world",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            setGravity(gravity)
+            Library:Notify({
+                Title = "Gravity",
+                Description = "Custom gravity enabled",
+                Time = 3,
+            })
+        else
+            setGravity(196.2) -- Roblox default gravity
+            Library:Notify({
+                Title = "Gravity",
+                Description = "Custom gravity disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+})
+
+-- Teleports Tab: TP Groupbox (Removed Tp To Lobby Button)
+local TPGroupBox = Tabs.Teleports:AddLeftGroupbox("tp", "map-pin")
+
+-- TP to Safe Place Toggle
+local safePlaceConnection
+local safePart
+local originalPosition
+
+TPGroupBox:AddToggle("SafePlaceToggle", {
+    Text = "Tp To Safe place",
+    Default = false,
+    Tooltip = "Toggles teleportation to a safe place instantly when enabled, returns to original position when disabled",
+    Risky = true,
+    Callback = function(state)
+        if state then
+            safeCall(function()
+                -- Create safe place part
+                safePart = Instance.new("Part")
+                safePart.Anchored = true
+                safePart.BottomSurface = Enum.SurfaceType.Smooth
+                safePart.BrickColor = BrickColor.new("Bright green")
+                safePart.CFrame = CFrame.new(9999, 50, 9999, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+                safePart.Color = Color3.new(0.294118, 0.592157, 0.294118)
+                safePart.Material = Enum.Material.Grass
+                safePart.Parent = workspace
+                safePart.Position = Vector3.new(9999, 50, 9999)
+                safePart.Size = Vector3.new(100, 1, 100)
+                safePart.TopSurface = Enum.SurfaceType.Smooth
+
+                -- Store original position and teleport to safe place
+                local player = game.Players.LocalPlayer
+                local character = player.Character
+                if character and character:FindFirstChild("HumanoidRootPart") then
+                    originalPosition = character.HumanoidRootPart.Position
+                    character:MoveTo(safePart.Position + Vector3.new(0, 3, 0))
+                    Library:Notify({
+                        Title = "Safe Place",
+                        Description = "Teleported to safe place",
+                        Time = 3,
+                    })
+                else
+                    Library:Notify({
+                        Title = "Teleport Error",
+                        Description = "Character or HumanoidRootPart not found",
+                        Time = 3,
+                    })
+                    Toggles.SafePlaceToggle:SetValue(false) -- Disable toggle if teleport fails
+                    return
+                end
+
+                -- Optional: Handle character respawn to maintain safe place teleport
+                safePlaceConnection = player.CharacterAdded:Connect(function(newCharacter)
+                    if Toggles.SafePlaceToggle and Toggles.SafePlaceToggle.Value then
+                        task.wait(0.1) -- Wait for character to fully load
+                        if newCharacter:FindFirstChild("HumanoidRootPart") then
+                            newCharacter:MoveTo(safePart.Position + Vector3.new(0, 3, 0))
+                            Library:Notify({
+                                Title = "Safe Place",
+                                Description = "Teleported to safe place after respawn",
+                                Time = 3,
+                            })
+                        end
+                    end
+                end)
+
+                Library:Notify({
+                    Title = "Safe Place",
+                    Description = "Safe Place teleport enabled",
+                    Time = 3,
+                })
+            end)
+        else
+            -- Return to original position and clean up
+            if safePlaceConnection then
+                safePlaceConnection:Disconnect()
+                safePlaceConnection = nil
+            end
+            if safePart then
+                safePart:Destroy()
+                safePart = nil
+            end
+            local player = game.Players.LocalPlayer
+            local character = player.Character
+            if character and character:FindFirstChild("HumanoidRootPart") and originalPosition then
+                character:MoveTo(originalPosition)
+                Library:Notify({
+                    Title = "Safe Place",
+                    Description = "Returned to original position",
+                    Time = 3,
+                })
+            end
+            originalPosition = nil
+            Library:Notify({
+                Title = "Safe Place",
+                Description = "Safe Place teleport disabled",
+                Time = 3,
+            })
+        end
+        Config:Save()
+    end,
+}):AddKeyPicker("SafePlaceKeybind", {
+    Text = "Safe Place Keybind",
+    Default = "Y",
+    Mode = "Toggle",
+    Callback = function()
+        Toggles.SafePlaceToggle:SetValue(not Toggles.SafePlaceToggle.Value)
+    end,
+})
+
+-- Visuals Tab: Visual Effects Groupbox
+local VisualGroupBox = Tabs.Visuals:AddLeftGroupbox("Visual Effects", "sun")
+
+-- Fullbright
+VisualGroupBox:AddToggle("Fullbright", {
+    Text = "Fullbright",
+    Default = false,
+    Tooltip = "Brightens the environment by increasing lighting",
+    Callback = function(Value)
+        local Lighting = game:GetService("Lighting")
+        if Value then
+            safeCall(function()
+                Lighting.Brightness = 2
+                Lighting.ClockTime = 12
+                Lighting.FogEnd = 100000
+                Lighting.GlobalShadows = false
+                Library:Notify({
+                    Title = "Fullbright",
+                    Description = "Fullbright enabled",
+                    Time = 3,
+                })
+            end)
+        else
+            safeCall(function()
+                Lighting.Brightness = 1
+                Lighting.ClockTime = 14
+                Lighting.FogEnd = 1000
+                Lighting.GlobalShadows = true
+                Library:Notify({
+                    Title = "Fullbright",
+                    Description = "Fullbright disabled",
+                    Time = 3,
+                })
+            end)
+        end
+        Config:Save()
+    end,
+})
+
+-- No Fog
+VisualGroupBox:AddToggle("NoFog", {
+    Text = "No Fog",
+    Default = false,
+    Tooltip = "Removes fog effects from the game",
+    Callback = function(Value)
+        local Lighting = game:GetService("Lighting")
+        if Value then
+            safeCall(function()
+                Lighting.FogEnd = 100000
+                Lighting.FogStart = 0
+                Library:Notify({
+                    Title = "No Fog",
+                    Description = "Fog effects removed",
+                    Time = 3,
+                })
+            end)
+        else
+            safeCall(function()
+                Lighting.FogEnd = 1000
+                Lighting.FogStart = 0
+                Library:Notify({
+                    Title = "No Fog",
+                    Description = "Fog effects restored",
+                    Time = 3,
+                })
+            end)
+        end
+        Config:Save()
+    end,
+})
+
+-- FOV Slider
+VisualGroupBox:AddSlider("FOVSlider", {
+    Text = "Field of View (FOV)",
+    Default = 70,
+    Min = 30,
+    Max = 120,
+    Rounding = 1,
+    Compact = false,
+    Tooltip = "Adjusts the camera's field of view",
+    Callback = function(Value)
+        safeCall(function()
+            local camera = workspace.CurrentCamera
+            camera.FieldOfView = Value
+            Library:Notify({
+                Title = "Field of View",
+                Description = "FOV set to: " .. Value,
+                Time = 3,
+            })
+        end)
+        Config:Save()
+    end,
+})
+
+-- Visuals Tab: ESP Groupbox (Removed ESP All Roles Toggle)
+local ESPGroupBox = Tabs.Visuals:AddRightGroupbox("ESP", "scan-eye")
+
+-- UI settings
+local MenuGroup = Tabs["UI Settings"]:AddLeftGroupbox("Menu", "wrench")
+
+MenuGroup:AddToggle("WatermarkToggle", {
+    Text = "Show Watermark",
+    Default = false,
+    Tooltip = "Toggle the visibility of the FPS and ping watermark",
+    Callback = function(Value)
+        Library:SetWatermarkVisibility(Value)
+    end,
+})
+
+MenuGroup:AddToggle("KeybindMenuOpen", {
+    Default = Library.KeybindFrame.Visible,
+    Text = "Open Keybind Menu",
+    Callback = function(value)
+        Library.KeybindFrame.Visible = value
+    end,
+})
+
+MenuGroup:AddToggle("ShowCustomCursor", {
+    Text = "Custom Cursor",
+    Default = true,
+    Callback = function(Value)
+        Library.ShowCustomCursor = Value
+    end,
+})
+
+MenuGroup:AddDropdown("NotificationSide", {
+    Values = { "Left", "Right" },
+    Default = "Right",
+    Text = "Notification Side",
+    Callback = function(Value)
+        Library:SetNotifySide(Value)
+    end,
+})
+
+MenuGroup:AddDropdown("DPIDropdown", {
+    Values = { "50%", "75%", "100%", "125%", "150%", "175%", "200%" },
+    Default = "100%",
+    Text = "DPI Scale",
+    Callback = function(Value)
+        Value = Value:gsub("%%", "")
+        local DPI = tonumber(Value)
+        Library:SetDPIScale(DPI)
+    end,
+})
+
+MenuGroup:AddDivider()
+MenuGroup:AddLabel("Menu bind")
+:AddKeyPicker("MenuKeybind", { Default = "RightControl", NoUI = true, Text = "Menu keybind" })
+
+MenuGroup:AddButton("Unload", function()
+    Library:Unload()
+end)
+
+Library.ToggleKeybind = Options.MenuKeybind
+
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+
+SaveManager:IgnoreThemeSettings()
+
+SaveManager:SetIgnoreIndexes({ "MenuKeybind" })
+
+ThemeManager:SetFolder("MyScriptHub")
+SaveManager:SetFolder("MyScriptHub/specific-game")
+SaveManager:SetSubFolder("specific-place")
+
+SaveManager:BuildConfigSection(Tabs["UI Settings"])
+
+ThemeManager:ApplyToTab(Tabs["UI Settings"])
+
+SaveManager:LoadAutoloadConfig()
